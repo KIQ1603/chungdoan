@@ -50,7 +50,7 @@
   </div>
 
   <a-scene id="scene"
-    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; maxTrack: 1; uiLoading: no; uiError: no; uiScanning: no;"
+    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; maxTrack: 1; filterMinCF: 0.0005; filterBeta: 1000; warmupTolerance: 5; missTolerance: 15; uiLoading: no; uiError: no; uiScanning: no;"
     color-space="sRGB"
     renderer="colorManagement: true, physicallyCorrectLights: true"
     vr-mode-ui="enabled: false"
@@ -76,6 +76,7 @@
     const soundButton = document.querySelector('#sound');
     let arSystem;
     let activeTarget = null;
+    let lostTimer = null;
 
     scene.addEventListener('loaded', () => {
       arSystem = scene.systems['mindar-image-system'];
@@ -96,25 +97,36 @@
       const target = document.querySelector(`#target-${index}`);
       const plane = target.querySelector('.target-video');
       target.addEventListener('targetFound', () => {
+        clearTimeout(lostTimer);
+        if (activeTarget !== null && activeTarget !== index) {
+          document.querySelector(`#target-${activeTarget} .target-video`)?.setAttribute('visible', false);
+        }
         activeTarget = index;
         plane.setAttribute('visible', true);
         status.textContent = `Đã nhận diện hình ${index + 1}.`;
-        video.currentTime = 0;
-        video.play().catch(() => {
-          status.textContent = 'Chạm nút “Phát video” để tiếp tục.';
-          playButton.hidden = false;
-        });
+        if (video.paused) {
+          video.play().catch(() => {
+            status.textContent = 'Chạm nút “Phát video” để tiếp tục.';
+            playButton.hidden = false;
+          });
+        }
         soundButton.disabled = false;
         playButton.hidden = true;
       });
       target.addEventListener('targetLost', () => {
         plane.setAttribute('visible', false);
         if (activeTarget === index) {
-          activeTarget = null;
-          video.pause();
-          soundButton.disabled = true;
-          playButton.hidden = true;
-          status.textContent = 'Đưa camera vào một trong bốn hình mục tiêu 1–4.';
+          status.textContent = 'Đang tìm lại hình…';
+          clearTimeout(lostTimer);
+          lostTimer = setTimeout(() => {
+            if (activeTarget === index) {
+              activeTarget = null;
+              video.pause();
+              soundButton.disabled = true;
+              playButton.hidden = true;
+              status.textContent = 'Đưa camera vào một trong bốn hình mục tiêu 1–4.';
+            }
+          }, 1200);
         }
       });
     }
@@ -135,8 +147,12 @@
     });
 
     stopButton.addEventListener('click', () => {
+      clearTimeout(lostTimer);
       arSystem?.stop();
       video.pause();
+      video.currentTime = 0;
+      video.muted = true;
+      soundButton.textContent = 'Bật tiếng';
       activeTarget = null;
       document.querySelectorAll('.target-video').forEach(plane => plane.setAttribute('visible', false));
       stopButton.hidden = true;
