@@ -90,6 +90,8 @@
     .ar-copy p { color: rgba(247,249,235,.78); font-size: 14px; line-height: 1.7; margin: 15px 0 0; max-width: 470px; }
     .ar-status { display: inline-flex; align-items: center; gap: 9px; margin-top: 23px; padding: 10px 12px; border: 1px solid rgba(247,249,235,.3); border-radius: 99px; color: var(--cream); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
     .ar-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #d7e5d9; }
+    .ar-open-link { display: inline-flex; align-items: center; gap: 9px; margin-top: 22px; color: var(--cream); text-decoration: none; font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid rgba(247,249,235,.55); padding-bottom: 6px; }
+    .ar-open-link:hover { border-color: var(--cream); }
 
     footer { padding: 25px 0 30px; background: var(--cream); color: var(--green-deep); }
     .footer-inner { display: flex; flex-direction: column; gap: 12px; }
@@ -223,8 +225,8 @@
           <div class="ar-copy">
             <p class="eyebrow">Trải nghiệm AR</p>
             <h2 id="ar-title">CHẠM VÀO MUÔN SẮC VIỆT</h2>
-            <p>Khu vực giới thiệu trải nghiệm AR sẽ được hoàn thiện khi có hình ảnh và video tư liệu.</p>
-            <span class="ar-status">Đang chờ tư liệu</span>
+            <p>Dùng camera điện thoại quét một trong bốn hình để xem video văn hóa được hiển thị ngay trên hình ảnh.</p>
+            <a class="ar-open-link" href="ar.html">Mở camera quét <span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </div>
@@ -238,7 +240,7 @@
     </div>
   </footer>
   <aside class="ar-dock" aria-label="Truy cập trải nghiệm AR">
-    <a class="ar-button" href="#trai-nghiem-ar"><span class="ar-button-icon" aria-hidden="true">AR</span> Trải nghiệm AR <span aria-hidden="true">↗</span></a>
+    <a class="ar-button" href="ar.html"><span class="ar-button-icon" aria-hidden="true">AR</span> Trải nghiệm AR <span aria-hidden="true">↗</span></a>
   </aside>
   <script>
     const revealItems = document.querySelectorAll('.reveal');

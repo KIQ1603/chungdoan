@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F9EB">
+  <title>Trải nghiệm AR — Muôn sắc Việt</title>
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <style>
+    :root { --green: #387d4e; --deep: #245b39; --cream: #f7f9eb; --ink: #1d3024; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #101810; color: var(--cream); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    a-scene { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 0; }
+    a-scene .a-canvas { width: 100% !important; height: 100% !important; }
+    .topbar { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: max(14px, env(safe-area-inset-top)) 18px 14px; background: linear-gradient(180deg, rgba(10,18,11,.72), transparent); }
+    .back { display: inline-flex; align-items: center; gap: 9px; color: var(--cream); text-decoration: none; font-size: 13px; }
+    .brand-name { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(247,249,235,.83); }
+    .ui { position: fixed; z-index: 5; inset: auto 0 0; padding: 56px 18px max(20px, env(safe-area-inset-bottom)); background: linear-gradient(0deg, rgba(10,18,11,.84), transparent); text-align: center; }
+    .status { width: min(100%, 420px); min-height: 25px; margin: 0 auto 14px; color: var(--cream); font-size: 14px; line-height: 1.5; text-shadow: 0 1px 8px #000; }
+    .actions { display: flex; justify-content: center; gap: 10px; }
+    .action { min-height: 50px; border: 1px solid rgba(247,249,235,.55); border-radius: 999px; padding: 0 22px; color: var(--cream); background: rgba(56,125,78,.96); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+    .action.secondary { background: rgba(15,30,19,.76); }
+    .action:disabled { opacity: .5; cursor: wait; }
+    .hint { margin: 12px auto 0; max-width: 390px; color: rgba(247,249,235,.73); font-size: 11px; line-height: 1.5; }
+    .frame { position: fixed; z-index: 2; left: 50%; top: 50%; width: min(76vw, 340px); aspect-ratio: 1; transform: translate(-50%, -50%); border: 1px solid rgba(247,249,235,.58); border-radius: 22px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(0,0,0,.08); }
+    .frame::before, .frame::after { content: ""; position: absolute; width: 28px; height: 28px; border-color: var(--cream); border-style: solid; }
+    .frame::before { inset: -2px auto auto -2px; border-width: 3px 0 0 3px; border-radius: 20px 0 0; }
+    .frame::after { inset: auto -2px -2px auto; border-width: 0 3px 3px 0; border-radius: 0 0 20px; }
+    [hidden] { display: none !important; }
+    @media (min-width: 760px) { .ui { padding-bottom: 28px; } .frame { width: min(48vw, 430px); } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back" href="index.html"><span aria-hidden="true">←</span> Quay lại</a>
+    <span class="brand-name">Muôn sắc Việt</span>
+  </header>
+
+  <div class="frame" aria-hidden="true"></div>
+  <div class="ui">
+    <p class="status" id="status" role="status" aria-live="polite">Chạm “Bật camera”, rồi hướng máy vào một trong bốn hình mục tiêu.</p>
+    <div class="actions">
+      <button class="action" id="start" type="button" disabled>Bật camera</button>
+      <button class="action secondary" id="play" type="button" hidden>Phát video</button>
+      <button class="action secondary" id="sound" type="button" disabled>Bật tiếng</button>
+      <button class="action secondary" id="stop" type="button" hidden>Tắt camera</button>
+    </div>
+    <p class="hint">Giữ hình ảnh trong khung ngắm và đủ sáng để camera nhận diện.</p>
+  </div>
+
+  <a-scene id="scene"
+    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; maxTrack: 1; uiLoading: no; uiError: no; uiScanning: no;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights: true"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+    embedded>
+    <a-assets>
+      <video id="target-video" src="./Videomp4-web.mp4" preload="auto" loop muted playsinline webkit-playsinline crossorigin="anonymous"></video>
+    </a-assets>
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+    <a-entity id="target-0" mindar-image-target="targetIndex: 0"><a-video class="target-video" src="#target-video" width="0.92" height="0.5175" position="0 0 0.06" visible="false"></a-video></a-entity>
+    <a-entity id="target-1" mindar-image-target="targetIndex: 1"><a-video class="target-video" src="#target-video" width="0.92" height="0.5175" position="0 0 0.06" visible="false"></a-video></a-entity>
+    <a-entity id="target-2" mindar-image-target="targetIndex: 2"><a-video class="target-video" src="#target-video" width="0.92" height="0.5175" position="0 0 0.06" visible="false"></a-video></a-entity>
+    <a-entity id="target-3" mindar-image-target="targetIndex: 3"><a-video class="target-video" src="#target-video" width="0.92" height="0.5175" position="0 0 0.06" visible="false"></a-video></a-entity>
+  </a-scene>
+
+  <script>
+    const scene = document.querySelector('#scene');
+    const video = document.querySelector('#target-video');
+    const status = document.querySelector('#status');
+    const startButton = document.querySelector('#start');
+    const playButton = document.querySelector('#play');
+    const stopButton = document.querySelector('#stop');
+    const soundButton = document.querySelector('#sound');
+    let arSystem;
+    let activeTarget = null;
+
+    scene.addEventListener('loaded', () => {
+      arSystem = scene.systems['mindar-image-system'];
+      startButton.disabled = false;
+    });
+
+    scene.addEventListener('arReady', () => {
+      status.textContent = 'Đưa camera vào một trong bốn hình mục tiêu 1–4.';
+    });
+    scene.addEventListener('arError', () => {
+      status.textContent = 'Không mở được camera. Hãy cấp quyền camera và mở trang qua HTTPS.';
+      startButton.hidden = false;
+      startButton.disabled = false;
+      stopButton.hidden = true;
+    });
+
+    for (let index = 0; index < 4; index++) {
+      const target = document.querySelector(`#target-${index}`);
+      const plane = target.querySelector('.target-video');
+      target.addEventListener('targetFound', () => {
+        activeTarget = index;
+        plane.setAttribute('visible', true);
+        status.textContent = `Đã nhận diện hình ${index + 1}.`;
+        video.currentTime = 0;
+        video.play().catch(() => {
+          status.textContent = 'Chạm nút “Phát video” để tiếp tục.';
+          playButton.hidden = false;
+        });
+        soundButton.disabled = false;
+        playButton.hidden = true;
+      });
+      target.addEventListener('targetLost', () => {
+        plane.setAttribute('visible', false);
+        if (activeTarget === index) {
+          activeTarget = null;
+          video.pause();
+          soundButton.disabled = true;
+          playButton.hidden = true;
+          status.textContent = 'Đưa camera vào một trong bốn hình mục tiêu 1–4.';
+        }
+      });
+    }
+
+    startButton.addEventListener('click', async () => {
+      if (!arSystem) return;
+      startButton.disabled = true;
+      status.textContent = 'Đang mở camera…';
+      try {
+        await arSystem.start();
+        startButton.hidden = true;
+        stopButton.hidden = false;
+        soundButton.disabled = false;
+      } catch (error) {
+        status.textContent = 'Không mở được camera. Hãy cấp quyền camera và mở trang qua HTTPS.';
+        startButton.disabled = false;
+      }
+    });
+
+    stopButton.addEventListener('click', () => {
+      arSystem?.stop();
+      video.pause();
+      activeTarget = null;
+      document.querySelectorAll('.target-video').forEach(plane => plane.setAttribute('visible', false));
+      stopButton.hidden = true;
+      startButton.hidden = false;
+      startButton.disabled = false;
+      soundButton.disabled = true;
+      status.textContent = 'Camera đã tắt. Chạm “Bật camera” để quét lại.';
+    });
+
+    soundButton.addEventListener('click', () => {
+      video.muted = !video.muted;
+      soundButton.textContent = video.muted ? 'Bật tiếng' : 'Tắt tiếng';
+      if (activeTarget !== null) video.play().catch(() => {});
+    });
+
+    playButton.addEventListener('click', () => {
+      video.play().then(() => { playButton.hidden = true; }).catch(() => {
+        status.textContent = 'Không phát được video trên trình duyệt này.';
+      });
+    });
+  </script>
+</body>
+</html>
