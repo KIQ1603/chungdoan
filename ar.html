@@ -39,7 +39,7 @@
 
   <div class="frame" aria-hidden="true"></div>
   <div class="ui">
-    <p class="status" id="status" role="status" aria-live="polite">Chạm “Bật camera”, rồi hướng máy vào một trong bốn hình mục tiêu.</p>
+    <p class="status" id="status" role="status" aria-live="polite">Chạm “Bật camera”, rồi hướng máy vào một trong bảy hình mục tiêu.</p>
     <div class="actions">
       <button class="action" id="start" type="button" disabled>Bật camera</button>
       <button class="action secondary" id="play" type="button" hidden>Phát video</button>
@@ -57,18 +57,30 @@
     device-orientation-permission-ui="enabled: false"
     embedded>
     <a-assets>
-      <video id="target-video" src="./Videomp4-web.mp4" preload="auto" loop muted playsinline webkit-playsinline crossorigin="anonymous"></video>
+      <video id="target-video" src="./Videomp4-web.mp4" preload="metadata" loop muted playsinline webkit-playsinline crossorigin="anonymous"></video>
+      <video id="target-video-1them" src="./1themvideo-web.mp4" preload="metadata" loop muted playsinline webkit-playsinline crossorigin="anonymous"></video>
+      <video id="target-video-2them" src="./2themvideo-web.mp4" preload="metadata" loop muted playsinline webkit-playsinline crossorigin="anonymous"></video>
+      <video id="target-video-3them" src="./3themvideo-web.mp4" preload="metadata" loop muted playsinline webkit-playsinline crossorigin="anonymous"></video>
     </a-assets>
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
     <a-entity id="target-0" mindar-image-target="targetIndex: 0"><a-video class="target-video" src="#target-video" width="0.92" height="0.5175" position="0 0 0.06" visible="false"></a-video></a-entity>
     <a-entity id="target-1" mindar-image-target="targetIndex: 1"><a-video class="target-video" src="#target-video" width="0.92" height="0.5175" position="0 0 0.06" visible="false"></a-video></a-entity>
     <a-entity id="target-2" mindar-image-target="targetIndex: 2"><a-video class="target-video" src="#target-video" width="0.92" height="0.5175" position="0 0 0.06" visible="false"></a-video></a-entity>
     <a-entity id="target-3" mindar-image-target="targetIndex: 3"><a-video class="target-video" src="#target-video" width="0.92" height="0.5175" position="0 0 0.06" visible="false"></a-video></a-entity>
+    <a-entity id="target-4" mindar-image-target="targetIndex: 4"><a-video class="target-video" src="#target-video-1them" width="0.92" height="1.281" position="0 0 0.06" visible="false"></a-video></a-entity>
+    <a-entity id="target-5" mindar-image-target="targetIndex: 5"><a-video class="target-video" src="#target-video-2them" width="0.92" height="1.281" position="0 0 0.06" visible="false"></a-video></a-entity>
+    <a-entity id="target-6" mindar-image-target="targetIndex: 6"><a-video class="target-video" src="#target-video-3them" width="0.92" height="1.281" position="0 0 0.06" visible="false"></a-video></a-entity>
   </a-scene>
 
   <script>
     const scene = document.querySelector('#scene');
-    const video = document.querySelector('#target-video');
+    const videos = [
+      document.querySelector('#target-video'),
+      document.querySelector('#target-video-1them'),
+      document.querySelector('#target-video-2them'),
+      document.querySelector('#target-video-3them')
+    ];
+    const targetLabels = ['1', '2', '3', '4', '1them', '2them', '3them'];
     const status = document.querySelector('#status');
     const startButton = document.querySelector('#start');
     const playButton = document.querySelector('#play');
@@ -76,6 +88,7 @@
     const soundButton = document.querySelector('#sound');
     let arSystem;
     let activeTarget = null;
+    let activeVideo = null;
     let lostTimer = null;
 
     scene.addEventListener('loaded', () => {
@@ -84,7 +97,7 @@
     });
 
     scene.addEventListener('arReady', () => {
-      status.textContent = 'Đưa camera vào một trong bốn hình mục tiêu 1–4.';
+      status.textContent = 'Đưa camera vào một trong bảy hình mục tiêu.';
     });
     scene.addEventListener('arError', () => {
       status.textContent = 'Không mở được camera. Hãy cấp quyền camera và mở trang qua HTTPS.';
@@ -93,7 +106,7 @@
       stopButton.hidden = true;
     });
 
-    for (let index = 0; index < 4; index++) {
+    for (let index = 0; index < 7; index++) {
       const target = document.querySelector(`#target-${index}`);
       const plane = target.querySelector('.target-video');
       target.addEventListener('targetFound', () => {
@@ -101,15 +114,19 @@
         if (activeTarget !== null && activeTarget !== index) {
           document.querySelector(`#target-${activeTarget} .target-video`)?.setAttribute('visible', false);
         }
+        const nextVideo = videos[index < 4 ? 0 : index - 3];
+        if (activeVideo && activeVideo !== nextVideo) activeVideo.pause();
+        activeVideo = nextVideo;
         activeTarget = index;
         plane.setAttribute('visible', true);
-        status.textContent = `Đã nhận diện hình ${index + 1}.`;
-        if (video.paused) {
-          video.play().catch(() => {
+        status.textContent = `Đã nhận diện hình ${targetLabels[index]}.`;
+        if (activeVideo.paused) {
+          activeVideo.play().catch(() => {
             status.textContent = 'Chạm nút “Phát video” để tiếp tục.';
             playButton.hidden = false;
           });
         }
+        soundButton.textContent = activeVideo.muted ? 'Bật tiếng' : 'Tắt tiếng';
         soundButton.disabled = false;
         playButton.hidden = true;
       });
@@ -121,10 +138,11 @@
           lostTimer = setTimeout(() => {
             if (activeTarget === index) {
               activeTarget = null;
-              video.pause();
+              activeVideo?.pause();
+              activeVideo = null;
               soundButton.disabled = true;
               playButton.hidden = true;
-              status.textContent = 'Đưa camera vào một trong bốn hình mục tiêu 1–4.';
+              status.textContent = 'Đưa camera vào một trong bảy hình mục tiêu.';
             }
           }, 1200);
         }
@@ -139,7 +157,6 @@
         await arSystem.start();
         startButton.hidden = true;
         stopButton.hidden = false;
-        soundButton.disabled = false;
       } catch (error) {
         status.textContent = 'Không mở được camera. Hãy cấp quyền camera và mở trang qua HTTPS.';
         startButton.disabled = false;
@@ -149,9 +166,12 @@
     stopButton.addEventListener('click', () => {
       clearTimeout(lostTimer);
       arSystem?.stop();
-      video.pause();
-      video.currentTime = 0;
-      video.muted = true;
+      videos.forEach(video => {
+        video.pause();
+        video.currentTime = 0;
+        video.muted = true;
+      });
+      activeVideo = null;
       soundButton.textContent = 'Bật tiếng';
       activeTarget = null;
       document.querySelectorAll('.target-video').forEach(plane => plane.setAttribute('visible', false));
@@ -163,13 +183,15 @@
     });
 
     soundButton.addEventListener('click', () => {
-      video.muted = !video.muted;
-      soundButton.textContent = video.muted ? 'Bật tiếng' : 'Tắt tiếng';
-      if (activeTarget !== null) video.play().catch(() => {});
+      if (!activeVideo) return;
+      activeVideo.muted = !activeVideo.muted;
+      soundButton.textContent = activeVideo.muted ? 'Bật tiếng' : 'Tắt tiếng';
+      if (activeTarget !== null) activeVideo.play().catch(() => {});
     });
 
     playButton.addEventListener('click', () => {
-      video.play().then(() => { playButton.hidden = true; }).catch(() => {
+      if (!activeVideo) return;
+      activeVideo.play().then(() => { playButton.hidden = true; }).catch(() => {
         status.textContent = 'Không phát được video trên trình duyệt này.';
       });
     });
